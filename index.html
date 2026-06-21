@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MindWell — Mental Wellness for Students</title>
+<style>
+  :root{
+    --primary:#5B4FE0;
+    --primary-soft:#EDEBFA;
+    --bg:#F7F6F1;
+    --card:#F1EFE6;
+    --ink:#1F1B2E;
+    --muted:#6B6680;
+    --border:#E3E0EA;
+    --coral:#D9534F;
+    --coral-soft:#FBEAE9;
+    --sage:#3E7A5C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:#EFEDE6;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    gap:16px; padding:24px 12px;
+  }
+  .head{font-family: Georgia, 'Times New Roman', serif;}
+  .app-title{text-align:center}
+  .app-title h1{font-size:19px; font-weight:600; color:var(--ink);}
+  .app-title p{font-size:12px; color:var(--muted); margin-top:4px;}
+
+  .phone{
+    position:relative; width:360px; max-width:94vw; height:700px;
+    background:var(--ink); border-radius:44px; padding:12px;
+    box-shadow:0 25px 50px -12px rgba(0,0,0,.4);
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:112px; height:20px; background:var(--ink); border-radius:0 0 16px 16px; z-index:5;
+  }
+  .screen{
+    width:100%; height:100%; background:#fff; border-radius:34px;
+    overflow:hidden; position:relative; display:flex; flex-direction:column;
+  }
+  .status{display:flex; justify-content:space-between; align-items:center; padding:12px 20px 4px; font-size:11px; color:var(--ink);}
+  .status .right{opacity:.5}
+  .content{flex:1; overflow-y:auto; padding:0 20px 8px;}
+  .content.flex-center{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; padding:0 28px;}
+
+  .topbar{display:flex; align-items:center; gap:8px; padding:8px 20px 12px;}
+  .topbar button.back{background:none; border:none; color:var(--ink); cursor:pointer; padding:4px; margin-left:-4px;}
+  .topbar h1{font-size:17px; font-weight:600; color:var(--ink); flex:1;}
+
+  .tabbar{display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-top:1px solid #ECE9E1; background:#fff;}
+  .tabbar button{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; color:#A7A2B8;}
+  .tabbar button.active{color:var(--primary);}
+  .tabbar span{font-size:9.5px;}
+
+  button{font-family:inherit; cursor:pointer;}
+  .btn-primary{width:100%; padding:13px; border-radius:12px; background:var(--primary); color:#fff; font-size:14px; font-weight:600; border:none;}
+  .btn-primary:disabled{opacity:.4; cursor:default;}
+  .btn-outline{padding:10px 18px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--muted); font-size:13px; font-weight:500;}
+  .field-label{font-size:12px; font-weight:500; color:var(--ink); display:block; margin-bottom:6px;}
+  .field{display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:14px; background:#FAFAF8;}
+  .field input{border:none; outline:none; background:transparent; flex:1; font-size:14px; color:var(--ink);}
+  .field svg{flex-shrink:0;}
+  .error-text{font-size:11px; color:var(--coral); margin-bottom:8px;}
+  .link-btn{background:none; border:none; font-weight:500; font-size:12px;}
+
+  .card{background:var(--card); border-radius:14px; padding:14px;}
+  .card-title{font-size:12px; font-weight:600; color:var(--ink);}
+  .card-sub{font-size:10px; color:var(--muted); margin-top:2px;}
+
+  .logo{border-radius:18px; display:flex; align-items:center; justify-content:center; margin:0 auto; background:linear-gradient(135deg, var(--primary), #8A7FF0);}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .quick-tile{background:var(--card); border:none; border-radius:14px; padding:14px; text-align:left;}
+  .quick-tile.crisis{background:var(--coral-soft);}
+  .quick-tile p.t{font-size:12px; font-weight:600; color:var(--ink); margin-top:8px;}
+  .quick-tile p.s{font-size:10px; color:var(--muted); margin-top:2px;}
+
+  .tip-row{display:flex; gap:12px; overflow-x:auto; padding-bottom:4px; margin:0 -4px;}
+  .tip-card{flex-shrink:0; width:170px; border-radius:14px; padding:14px;}
+  .tip-card p.t{font-size:12px; font-weight:600; color:var(--ink);}
+  .tip-card p.d{font-size:10.5px; color:var(--muted); margin-top:4px; line-height:1.4;}
+
+  .mood-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px;}
+  .mood-btn{background:rgba(255,255,255,.15); border:none; border-radius:12px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; color:#fff;}
+  .mood-btn span{font-size:10px;}
+
+  .streak-row{width:100%; margin-top:12px; border-radius:12px; padding:12px 16px; background:var(--card); border:none; display:flex; align-items:center; justify-content:space-between;}
+  .streak-left{display:flex; align-items:center; gap:10px;}
+  .streak-left p.t{font-size:12px; font-weight:600; color:var(--ink);}
+  .streak-left p.s{font-size:10px; color:var(--muted);}
+
+  .section-label{font-size:12px; font-weight:600; color:var(--ink); margin:16px 0 8px;}
+
+  .chart{display:flex; align-items:flex-end; justify-content:space-between; height:80px; margin-top:12px;}
+  .chart-col{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .bar{width:22px; border-radius:6px;}
+  .bar.alt{background:#C9C2F5;}
+  .bar.main{background:var(--primary);}
+  .chart-col span{font-size:9px; color:var(--muted);}
+
+  .entry-row{display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ECE9E1; padding-bottom:12px; margin-bottom:12px;}
+  .entry-left{display:flex; align-items:center; gap:10px;}
+  .entry-left p.t{font-size:12px; font-weight:500; color:var(--ink);}
+  .entry-left p.s{font-size:10px; color:#A7A2B8;}
+  .pill{font-size:10px; font-weight:500; padding:4px 10px; border-radius:999px; background:var(--primary-soft); color:var(--primary);}
+
+  .mood-select-row{display:flex; justify-content:space-between; margin-bottom:20px;}
+  .mood-select{background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .mood-circle{width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card);}
+  .mood-select span{font-size:10.5px; color:var(--muted);}
+  textarea{width:100%; min-height:90px; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; color:var(--ink); outline:none; resize:none; background:#FAFAF8; font-family:inherit;}
+
+  .breath-circle{border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; transition:width .9s ease, height .9s ease; background:radial-gradient(circle,#8A7FF0,var(--primary));}
+  .breath-circle .num{font-size:30px; font-weight:700; margin-top:2px;}
+  .dots{display:flex; gap:8px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--border);}
+  .dot.active{background:var(--primary);}
+
+  .med-row{width:100%; background:var(--card); border:none; border-radius:14px; padding:14px; display:flex; align-items:center; justify-content:space-between; text-align:left; margin-bottom:10px;}
+  .med-orb{width:176px; height:176px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; background:radial-gradient(circle,#B9622E,#8A4A1E);}
+  .med-orb .time{font-size:24px; font-weight:700; margin-top:8px;}
+  .progress-bar{width:100%; height:6px; border-radius:999px; background:#ECE9E1; overflow:hidden;}
+  .progress-fill{height:100%; border-radius:999px; background:#B9622E; transition:width 1s linear;}
+  .play-btn{width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:none; background:#B9622E;}
+
+  .chip-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px;}
+  .chip{flex-shrink:0; padding:7px 14px; border-radius:999px; font-size:11px; font-weight:500; border:none; background:var(--card); color:var(--ink);}
+  .chip.active{background:var(--primary); color:#fff;}
+  .res-card{border:1px solid #ECE9E1; border-radius:14px; padding:14px; margin-bottom:12px;}
+  .res-tag{font-size:10px; font-weight:500; padding:2px 8px; border-radius:999px;}
+  .res-title{font-size:13px; font-weight:600; color:var(--ink); margin-top:8px;}
+  .res-desc{font-size:11px; color:var(--muted); margin-top:4px;}
+  .res-foot{display:flex; align-items:center; justify-content:space-between; margin-top:10px;}
+  .save-btn{display:flex; align-items:center; gap:4px; font-size:10px; background:none; border:none; color:#A7A2B8;}
+  .save-btn.saved{color:var(--primary);}
+
+  .chat-header{display:flex; align-items:center; gap:10px; padding:8px 20px 12px; border-bottom:1px solid #ECE9E1;}
+  .chat-avatar{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--primary); color:#fff;}
+  .chat-messages{flex:1; overflow-y:auto; padding:12px 20px; display:flex; flex-direction:column; gap:10px;}
+  .msg-row{display:flex; align-items:flex-end; gap:6px;}
+  .msg-row.user{justify-content:flex-end;}
+  .msg-bubble{max-width:75%; border-radius:16px; padding:10px 14px; font-size:12px;}
+  .msg-bubble.bot{background:var(--card); color:var(--ink);}
+  .msg-bubble.user{background:var(--primary); color:#fff;}
+  .bot-avatar{width:24px; height:24px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:600; flex-shrink:0;}
+  .quick-replies{display:flex; gap:8px; margin-left:30px;}
+  .quick-reply{font-size:11px; padding:6px 12px; border-radius:999px; border:1px solid var(--primary); color:var(--primary); background:#fff;}
+  .chat-input-row{display:flex; align-items:center; gap:8px; padding:12px 16px; border-top:1px solid #ECE9E1;}
+  .chat-input-row input{flex:1; font-size:12px; outline:none; border:1px solid var(--border); border-radius:999px; padding:10px 16px; background:#FAFAF8;}
+  .send-btn{width:36px; height:36px; border-radius:50%; background:var(--primary); border:none; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+
+  .slot-row{width:100%; border-radius:14px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; text-align:left; border:1px solid transparent; background:var(--card);}
+  .slot-row.booked{background:var(--primary-soft); border-color:var(--primary);}
+  .info-note{display:flex; align-items:flex-start; gap:8px; margin-top:12px; padding:12px; border-radius:12px; background:var(--card);}
+
+  .warn-box{border-radius:14px; padding:14px; margin-bottom:16px; background:var(--coral-soft);}
+  .warn-box p.t{font-size:12px; font-weight:600; color:var(--coral);}
+  .warn-box p.s{font-size:11px; color:var(--ink); margin-top:4px;}
+  .contact-row{width:100%; border-radius:14px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; border:none; background:var(--card); text-align:left;}
+  .contact-icon{width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--coral-soft);}
+  .book-banner{width:100%; border-radius:14px; padding:12px 16px; margin-top:4px; display:flex; align-items:center; justify-content:space-between; border:none; background:var(--primary-soft); text-align:left;}
+
+  .call-modal{position:absolute; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:48px 24px; background:var(--ink);}
+  .call-avatar{width:80px; height:80px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;}
+  .call-modal .name{color:#fff; font-size:16px; font-weight:600; margin-top:8px;}
+  .call-modal .status-text{color:#A7A2B8; font-size:12px;}
+  .pulse-dots{display:flex; gap:6px;}
+  .pulse-dot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.4); animation:bounce 1s infinite;}
+  .pulse-dot:nth-child(2){animation-delay:.15s;}
+  .pulse-dot:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .end-call-btn{width:56px; height:56px; border-radius:50%; background:var(--coral); border:none; display:flex; align-items:center; justify-content:center;}
+  .tel-link{font-size:10.5px; color:#A7A2B8; text-decoration:underline;}
+
+  .profile-head{display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-top:12px;}
+  .avatar-lg{width:56px; height:56px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:600;}
+  .stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px;}
+  .stat-box{background:var(--card); border-radius:12px; padding:12px; text-align:center;}
+  .stat-box .n{font-size:16px; font-weight:600; color:var(--ink);}
+  .stat-box .l{font-size:9.5px; color:var(--muted);}
+  .settings-row{width:100%; background:none; border:none; display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #ECE9E1; text-align:left;}
+  .settings-left{display:flex; align-items:center; gap:10px;}
+  .settings-left span{font-size:12px; color:var(--ink);}
+  .logout-row{display:flex; align-items:center; gap:10px; padding:12px 0; background:none; border:none; margin-top:4px;}
+  .logout-row span{font-size:12px; font-weight:500; color:var(--coral);}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; border-radius:12px; padding:12px 16px; background:var(--card); margin-bottom:10px;}
+  .toggle-row p.t{font-size:12px; font-weight:500; color:var(--ink);}
+  .toggle-row p.s{font-size:10px; color:var(--muted); margin-top:2px;}
+  .toggle{width:38px; height:22px; border-radius:999px; border:none; padding:2px; cursor:pointer;}
+  .toggle-knob{width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s;}
+  .avatar-edit{width:64px; height:64px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:600; margin:0 auto 8px;}
+  .saved-msg{font-size:11px; color:var(--sage); text-align:center; margin-top:8px;}
+
+  /* Feedback styles */
+  .fb-q{margin-bottom:18px;}
+  .fb-q-label{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;display:block;line-height:1.4;}
+  .fb-star-row{display:flex;gap:8px;}
+  .fb-star{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+  .fb-star.active{background:#FFF3CD;border-color:#F5A623;}
+  .fb-radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .fb-radio{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;}
+  .fb-radio.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .fb-success{text-align:center;padding:24px 16px;}
+  .fb-success .tick{width:56px;height:56px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  /* Feedback viewer */
+  .fv-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .fv-meta{font-size:10px;color:var(--muted);margin-bottom:10px;}
+  .fv-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+  .fv-key{font-size:10px;color:var(--muted);flex:1;}
+  .fv-val{font-size:11px;font-weight:500;color:var(--ink);text-align:right;max-width:55%;}
+  .fv-link{font-size:11px;color:var(--primary);background:none;border:none;font-weight:500;text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body>
+
+  <div class="app-title">
+    <h1 class="head">MindWell — Mental Wellness for Students</h1>
+
+  </div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen" id="screen">
+      <div class="status">
+        <span>9:41</span>
+        <span class="right">●●●  📶  🔋</span>
+      </div>
+      <div id="content" class="content"></div>
+      <div id="tabbar" class="tabbar" style="display:none;"></div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================
+   MindWell — plain HTML, CSS, and vanilla JavaScript only.
+   No React, no JSX, no Tailwind, no icon library — every icon
+   below is a hand-written inline SVG, and every screen is built
+   with template strings + the native DOM API.
+   ============================================================ */
+
+/* ---------- inline SVG icon set (replaces lucide-react) ---------- */
+const ICONS = {
+  heart: (s=20,c="#fff",fill="#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/></svg>`,
+  mail: (s=16,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>`,
+  lock: (s=16,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  eye: (s=16,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  eyeOff: (s=16,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.7 18.7 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.7 18.7 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m1 1 22 22"/></svg>`,
+  bell: (s=19,c="#1F1B2E") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>`,
+  shield: (s=16,c="#5B4FE0") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  lifebuoy: (s=18,c="#D9534F") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24m5.66 5.66 4.24 4.24m0-14.14-4.24 4.24m-5.66 5.66-4.24 4.24"/></svg>`,
+  logout: (s=16,c="#D9534F") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  chevronRight: (s=15,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`,
+  chevronLeft: (s=20,c="#1F1B2E") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>`,
+  plus: (s=20,c="#5B4FE0") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  search: (s=15,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  bookmark: (s=13,c="#A7A2B8",fill="none") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="2"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  send: (s=14,c="#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" stroke="${c}"><path d="m3 11 18-8-8 18-2-8z"/></svg>`,
+  info: (s=15,c="#5B4FE0") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+  flame: (s=18,c="#D9534F") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" stroke="${c}"><path d="M12 2s-6 6-6 12a6 6 0 0 0 12 0c0-2-1-3-1-3s-.5 2-2 2c1-3-1-5-1-7 0 2-2 3-2 5 0-3 2-5 0-9z"/></svg>`,
+  wind: (s=18,c="#3E7A5C") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/></svg>`,
+  book: (s=18,c="#1F1B2E") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  headphones: (s=18,c="#B9622E") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+  calendar: (s=18,c="#5B4FE0") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  phone: (s=15,c="#D9534F") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L7.9 9.9a16 16 0 0 0 6.2 6.2l1.4-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg>`,
+  home: (s=19,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  message: (s=19,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5A8.4 8.4 0 1 1 21 11.5z"/></svg>`,
+  user: (s=19,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  smile: (s=18,c="#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+  meh: (s=18,c="#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+  frown: (s=18,c="#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+  pencil: (s=14,c="#A7A2B8") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>`,
+  check: (s=16,c="#5B4FE0") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+  arrowLeft: (s=16,c="#1F1B2E") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+};
+
+/* ---------- design data ---------- */
+const MOODS = [
+  { key:"Great",   icon:"smile", color:"#3E7A5C" },
+  { key:"Okay",    icon:"smile", color:"#5B4FE0" },
+  { key:"Low",     icon:"meh",   color:"#B98900" },
+  { key:"Anxious", icon:"frown", color:"#D9534F" },
+];
+
+/* ---------- app state ---------- */
+const state = {
+  screen: "login",
+  user: null,
+  moodLog: [],
+  journalEntries: [],
+  presetMood: null,
+  meditateSession: null,
+  profilePanel: null,
+  reminders: { daily:true, streak:true },
+  privacy: { anonymous:true, shareMood:false },
+  chatMessages: [{ from:"bot", text:"Hi! I'm here to support you. How are you feeling today? 😊" }],
+  chatShowQuick: false,
+  resourceFilter: "All",
+  resourceQuery: "",
+  resourceSaved: {},
+  bookedSlot: null,
+  feedbackDraft: { q1:0, q2:"", q3:"", q4:"", q5:"", q6:0 },
+  feedbackSubmitted: false,
+  feedbackResponses: [
+    { name:"Demo User", time:"2 days ago", q1:4, q2:"Yes", q3:"Mood Tracker", q4:"Yes", q5:"Add more relaxation sounds", q6:5 },
+    { name:"Anonymous", time:"3 days ago", q1:3, q2:"No", q3:"Relaxation Tips", q4:"Somehow", q5:"Make navigation clearer", q6:3 },
+  ],
+};
+
+function streak(){ return 5 + state.moodLog.length; }
+function greeting(){
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+/* ---------- timers (plain setInterval/setTimeout, no hooks) ---------- */
+let breatheTimer = null;
+let meditateTimer = null;
+let callConnectTimer = null;
+let callDurationTimer = null;
+let ambientCtx = null, ambientNodes = null;
+
+const breatheState = { phases:[
+  { label:"Breathe in", seconds:4, scale:1 },
+  { label:"Hold", seconds:4, scale:1 },
+  { label:"Breathe out", seconds:4, scale:0.65 },
+  { label:"Hold", seconds:4, scale:0.65 },
+], idx:0, secondsLeft:4, cycles:0, running:true };
+
+const meditateState = { elapsed:0, playing:true, totalSeconds:0 };
+
+function stopAmbient(){
+  if (ambientCtx && ambientNodes) {
+    const now = ambientCtx.currentTime;
+    ambientNodes.masterGain.gain.cancelScheduledValues(now);
+    ambientNodes.masterGain.gain.linearRampToValueAtTime(0, now + 0.5);
+    const ctxToClose = ambientCtx;
+    const nodesToStop = ambientNodes;
+    setTimeout(() => {
+      try { nodesToStop.osc1.stop(); nodesToStop.osc2.stop(); nodesToStop.lfo.stop(); ctxToClose.close(); } catch(e){}
+    }, 550);
+  }
+  ambientCtx = null; ambientNodes = null;
+}
+function startAmbient(){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const masterGain = ctx.createGain(); masterGain.gain.value = 0; masterGain.connect(ctx.destination);
+    const filter = ctx.createBiquadFilter(); filter.type="lowpass"; filter.frequency.value=900; filter.connect(masterGain);
+    const osc1 = ctx.createOscillator(); osc1.type="sine"; osc1.frequency.value=110;
+    const gain1 = ctx.createGain(); gain1.gain.value=0.5; osc1.connect(gain1).connect(filter);
+    const osc2 = ctx.createOscillator(); osc2.type="sine"; osc2.frequency.value=164.81;
+    const gain2 = ctx.createGain(); gain2.gain.value=0.28; osc2.connect(gain2).connect(filter);
+    const lfo = ctx.createOscillator(); lfo.frequency.value=0.08;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value=0.04; lfo.connect(lfoGain).connect(masterGain.gain);
+    osc1.start(); osc2.start(); lfo.start();
+    masterGain.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 1.5);
+    ambientCtx = ctx; ambientNodes = { osc1, osc2, lfo, masterGain };
+    if (ctx.state === "suspended") ctx.resume();
+  } catch(e) {}
+}
+
+function clearAllTimers(){
+  clearInterval(breatheTimer); breatheTimer=null;
+  clearInterval(meditateTimer); meditateTimer=null;
+  clearTimeout(callConnectTimer); callConnectTimer=null;
+  clearInterval(callDurationTimer); callDurationTimer=null;
+  stopAmbient();
+}
+
+/* ---------- navigation ---------- */
+function go(screen){
+  clearAllTimers();
+  state.screen = screen;
+  if (screen !== "checkin") state.presetMood = null;
+  render();
+}
+
+/* ---------- render dispatcher ---------- */
+const TAB_SCREENS = ["home","mood","resources","chat","profile"];
+
+function render(){
+  const content = document.getElementById("content");
+  const tabbar = document.getElementById("tabbar");
+
+  content.innerHTML = SCREENS[state.screen] ? SCREENS[state.screen]() : SCREENS.login();
+  bindScreenEvents();
+
+  if (TAB_SCREENS.includes(state.screen)) {
+    tabbar.style.display = "flex";
+    tabbar.innerHTML = renderTabBar();
+    bindTabBarEvents();
+  } else {
+    tabbar.style.display = "none";
+    tabbar.innerHTML = "";
+  }
+
+  startScreenBehavior();
+}
+
+function renderTabBar(){
+  const tabs = [
+    { key:"home", icon:"home", label:"Home" },
+    { key:"mood", icon:"smile", label:"Mood" },
+    { key:"resources", icon:"book", label:"Resources" },
+    { key:"chat", icon:"message", label:"Chat" },
+    { key:"profile", icon:"user", label:"Profile" },
+  ];
+  return tabs.map(t => {
+    const active = state.screen === t.key;
+    const color = active ? "#5B4FE0" : "#A7A2B8";
+    return `<button data-tab="${t.key}" class="${active ? "active":""}">${ICONS[t.icon](19,color)}<span>${t.label}</span></button>`;
+  }).join("");
+}
+function bindTabBarEvents(){
+  document.querySelectorAll("[data-tab]").forEach(btn=>{
+    btn.addEventListener("click", () => go(btn.dataset.tab));
+  });
+}
+
+function topBar(title, hasBack, rightHtml){
+  return `<div class="topbar">
+    ${hasBack ? `<button class="back" data-action="back">${ICONS.chevronLeft()}</button>` : ""}
+    <h1 class="head">${title}</h1>
+    ${rightHtml || ""}
+  </div>`;
+}
+
+/* ============================================================
+   SCREEN BUILDERS — one function per screen, returns an HTML string
+   ============================================================ */
+const SCREENS = {
+
+  login(){
+    return `
+      <div style="padding:0 24px 24px;">
+        <div style="padding-top:24px;padding-bottom:20px;text-align:center;">
+          <div class="logo" style="width:56px;height:56px;">${ICONS.heart(25)}</div>
+          <h1 class="head" style="margin-top:16px;font-size:20px;font-weight:600;color:var(--ink);">MindWell</h1>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Your wellness companion</p>
+        </div>
+        <label class="field-label">Email address</label>
+        <div class="field"><span>${ICONS.mail()}</span><input id="login-email" placeholder="example@email.com" /></div>
+        <label class="field-label">Password</label>
+        <div class="field"><span>${ICONS.lock()}</span><input id="login-password" type="password" placeholder="••••••••" /><button id="login-pw-toggle" style="background:none;border:none;">${ICONS.eye()}</button></div>
+        <div style="text-align:right;margin-bottom:12px;">
+          <button class="link-btn" style="color:var(--primary);" data-action="go-forgot">Forgot password?</button>
+        </div>
+        <div id="login-error" class="error-text" style="display:none;"></div>
+        <button class="btn-primary" id="login-submit">Login</button>
+        <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:24px;">
+          Don't have an account? <button class="link-btn" style="color:var(--primary);" data-action="go-signup">Sign up</button>
+        </p>
+      </div>`;
+  },
+
+  signup(){
+    return `
+      <div style="padding:0 24px 24px;">
+        <div style="padding-top:24px;padding-bottom:16px;text-align:center;">
+          <div class="logo" style="width:48px;height:48px;">${ICONS.heart(21)}</div>
+          <h1 class="head" style="margin-top:12px;font-size:20px;font-weight:600;color:var(--ink);">Create account</h1>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Free for everyone</p>
+        </div>
+        <label class="field-label">Full name</label>
+        <div class="field"><span>${ICONS.user(16,"#A7A2B8")}</span><input id="signup-name" placeholder="Your name" /></div>
+        <label class="field-label">Email address</label>
+        <div class="field"><span>${ICONS.mail()}</span><input id="signup-email" placeholder="example@email.com" /></div>
+        <label class="field-label">Password</label>
+        <div class="field"><span>${ICONS.lock()}</span><input id="signup-password" type="password" placeholder="Min. 8 characters" /><button id="signup-pw-toggle" style="background:none;border:none;">${ICONS.eye()}</button></div>
+        <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="signup-agree" style="margin-top:2px;" />
+          <span style="font-size:11px;color:var(--muted);">I agree to the <span style="color:var(--primary);">Terms of use</span> and <span style="color:var(--primary);">Privacy policy</span></span>
+        </label>
+        <div id="signup-error" class="error-text" style="display:none;"></div>
+        <button class="btn-primary" id="signup-submit">Create account</button>
+        <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">
+          Already have an account? <button class="link-btn" style="color:var(--primary);" data-action="go-login">Sign in</button>
+        </p>
+      </div>`;
+  },
+
+  forgot(){
+    return `
+      <div style="padding:0 24px 24px;">
+        <button data-action="go-login" style="background:none;border:none;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);padding-top:16px;margin-bottom:24px;">${ICONS.arrowLeft()} Back to sign in</button>
+        <h1 class="head" style="font-size:18px;font-weight:600;color:var(--ink);">Forgot your password?</h1>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 20px;">Enter the email you signed up with and we'll send you a reset link.</p>
+        <label class="field-label">Email address</label>
+        <div class="field"><span>${ICONS.mail()}</span><input id="forgot-email" placeholder="example@email.com" /></div>
+        <button class="btn-primary" id="forgot-submit">Send reset link</button>
+        <div id="forgot-sent" class="info-note" style="display:none;">
+          ${ICONS.info()}
+          <p style="font-size:11.5px;color:var(--ink);">Check your inbox. The reset link expires in <b>30 minutes</b>.</p>
+        </div>
+      </div>`;
+  },
+
+  home(){
+    const u = state.user;
+    const tiles = [
+      { go:"breathe",  icon:"wind",       title:"Breathing",  sub:"2-min exercises", cls:"", color:"#3E7A5C" },
+      { go:"journal",  icon:"book",       title:"Journal",    sub:"Write your thoughts", cls:"", color:"#1F1B2E" },
+      { go:"meditate", icon:"headphones", title:"Meditation", sub:"Guided sessions", cls:"", color:"#B9622E" },
+      { go:"sessions", icon:"calendar",   title:"Sessions",   sub:"Book a counselor", cls:"", color:"#5B4FE0" },
+      { go:"resources",icon:"book",       title:"Resources",  sub:"Articles & guides", cls:"", color:"#B9622E" },
+      { go:"crisis",   icon:"lifebuoy",   title:"Get support",sub:"Urgent / crisis help", cls:"crisis", color:"#D9534F" },
+    ];
+    const tips = [
+      ["Box breathing","Inhale 4s, hold 4s, exhale 4s, hold 4s — repeat 4x.","#EDEBFA"],
+      ["5-minute walk","A short walk between classes resets focus better than scrolling.","#E7F1EC"],
+      ["Name it to tame it","Labeling a feeling in one word can lower its intensity.","#FBEAE9"],
+    ];
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:12px;">
+        <div><p style="font-size:12px;color:var(--muted);">${greeting()},</p>
+        <h2 class="head" style="font-size:18px;font-weight:600;color:var(--ink);">${u?.name || "Friend"} 👋</h2></div>
+        ${ICONS.bell()}
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#5B4FE0,#7B6FE8);">
+        <p style="color:#fff;font-size:14px;font-weight:600;">How are you feeling today?</p>
+        <p style="color:rgba(255,255,255,.8);font-size:12px;margin:2px 0 10px;">Track your mood to get started</p>
+        <div class="mood-grid">
+          ${MOODS.map(m=>`<button class="mood-btn" data-mood="${m.key}">${ICONS[m.icon](18,"#fff")}<span>${m.key}</span></button>`).join("")}
+        </div>
+      </div>
+      <button class="streak-row" data-action="go-mood">
+        <div class="streak-left">${ICONS.flame()}<div><p class="t">${streak()} Day streak</p><p class="s">Keep checking in daily</p></div></div>
+        ${ICONS.chevronRight()}
+      </button>
+      <p class="section-label">Quick access</p>
+      <div class="grid2">
+        ${tiles.map(t=>`<button class="quick-tile ${t.cls}" data-go="${t.go}">${ICONS[t.icon](18, t.color)}<p class="t">${t.title}</p><p class="s">${t.sub}</p></button>`).join("")}
+      </div>
+      <p class="section-label">Wellness tips for you</p>
+      <div class="tip-row">
+        ${tips.map(([t,d,bg])=>`<div class="tip-card" style="background:${bg};"><p class="t">${t}</p><p class="d">${d}</p></div>`).join("")}
+      </div>
+      <div style="height:12px;"></div>`;
+  },
+
+  mood(){
+    const days = ["M","T","W","T","F","S","S"];
+    const heights = [62,30,70,38,80,18,18];
+    return `
+      ${topBar("Mood Log", false, `<button data-action="go-checkin">${ICONS.plus()}</button>`)}
+      <div class="card">
+        <p style="font-size:11px;font-weight:500;color:var(--ink);margin-bottom:12px;">This week's pattern</p>
+        <div class="chart">
+          ${days.map((d,i)=>`<div class="chart-col"><div class="bar ${i%2===0?"main":"alt"}" style="height:${heights[i]}px;"></div><span>${d}</span></div>`).join("")}
+        </div>
+      </div>
+      <p class="section-label">Recent entries</p>
+      <div>
+        ${state.moodLog.length===0 ? `<p style="font-size:11px;color:#A7A2B8;text-align:center;margin-top:24px;">No entries yet — tap + to log your first mood.</p>` : ""}
+        ${state.moodLog.map(e=>{
+          const m = MOODS.find(x=>x.key===e.mood) || MOODS[1];
+          return `<div class="entry-row"><div class="entry-left">${ICONS[m.icon](18,m.color)}<div><p class="t">${e.note || "Mood check-in"}</p><p class="s">${e.when}</p></div></div><span class="pill">${e.mood}</span></div>`;
+        }).join("")}
+      </div>`;
+  },
+
+  checkin(){
+    return `
+      ${topBar("Daily check-in", true)}
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Pick what fits closest right now.</p>
+      <div class="mood-select-row">
+        ${MOODS.map(m=>{
+          const active = state.presetMood === m.key;
+          return `<button class="mood-select" data-pick="${m.key}">
+            <div class="mood-circle" style="background:${active?m.color:"#F1EFE6"};">${ICONS[m.icon](24, active?"#fff":"#A7A2B8")}</div>
+            <span>${m.key}</span></button>`;
+        }).join("")}
+      </div>
+      <textarea id="checkin-note" placeholder="Anything on your mind? (optional)"></textarea>
+      <button class="btn-primary" id="checkin-save" style="margin-top:16px;" ${state.presetMood?"":"disabled"}>Save check-in</button>`;
+  },
+
+  breathe(){
+    return `
+      ${topBar("2-minute reset", true)}
+      <div class="content flex-center">
+        <div class="breath-circle" id="breath-circle" style="width:200px;height:200px;">
+          <span id="breath-label" style="font-size:14px;font-weight:600;"></span>
+          <span class="num" id="breath-num"></span>
+        </div>
+        <div class="dots" id="breath-dots"></div>
+        <p style="font-size:12px;color:#A7A2B8;text-align:center;">Follow the circle: inhale 4s, hold 4s, exhale 4s, hold 4s. Cycles completed: <span id="breath-cycles">0</span></p>
+        <div style="display:flex;gap:12px;">
+          <button class="btn-primary" id="breath-toggle" style="width:auto;border-radius:999px;padding:10px 20px;">Pause</button>
+          <button class="btn-outline" id="breath-reset">Restart</button>
+        </div>
+      </div>`;
+  },
+
+  meditate(){
+    const sessions = [
+      { title:"Calm before sleep", minutes:10, tag:"10 min · Audio" },
+      { title:"Reset between classes", minutes:5, tag:"5 min · Audio" },
+      { title:"Letting go of exam stress", minutes:12, tag:"12 min · Audio" },
+    ];
+    return `
+      ${topBar("Meditation", true)}
+      ${sessions.map((s,i)=>`<button class="med-row" data-session="${i}"><div><p style="font-size:12px;font-weight:600;color:var(--ink);">${s.title}</p><p style="font-size:10px;color:var(--muted);margin-top:2px;">${s.tag}</p></div>${ICONS.headphones()}</button>`).join("")}`;
+  },
+
+  "meditate-player"(){
+    const s = state.meditateSession;
+    meditateState.totalSeconds = s.minutes * 60;
+    return `
+      ${topBar("Meditation", true, null)}
+      <div class="content flex-center">
+        <div class="med-orb">
+          ${ICONS.headphones(26,"#fff")}
+          <span class="time" id="med-time"></span>
+          <span style="font-size:10px;color:rgba(255,255,255,.8);margin-top:4px;" id="med-status">remaining</span>
+        </div>
+        <p style="font-size:14px;font-weight:600;color:var(--ink);text-align:center;">${s.title}</p>
+        <div class="progress-bar"><div class="progress-fill" id="med-progress" style="width:0%;"></div></div>
+        <p style="font-size:10px;color:#A7A2B8;margin-top:-12px;" id="med-sound-status">🔊 Ambient sound playing</p>
+        <div id="med-controls"></div>
+      </div>`;
+  },
+
+  journal(){
+    return `
+      ${topBar("Journal", true)}
+      <button class="btn-primary" id="journal-new" style="margin-bottom:16px;">+ New entry</button>
+      <div id="journal-list">
+        ${state.journalEntries.length===0 ? `<p style="font-size:12px;color:#A7A2B8;text-align:center;margin-top:40px;">No entries yet — your private space, just for you.</p>` : ""}
+        ${state.journalEntries.map(e=>`<div class="card" style="margin-bottom:8px;"><p style="font-size:12px;color:var(--ink);">${escapeHtml(e)}</p></div>`).join("")}
+      </div>`;
+  },
+
+  "journal-write"(){
+    return `
+      ${topBar("Journal", true)}
+      <textarea id="journal-text" placeholder="What's on your mind today?" style="min-height:160px;margin-top:12px;"></textarea>
+      <button class="btn-primary" id="journal-save" style="margin-top:12px;">Save entry</button>`;
+  },
+
+  resources(){
+    const all = [
+      { tag:"Anxiety", title:"5 techniques to manage exam anxiety", desc:"Practical breathing and grounding exercises for before and during exams.", time:"4 min read", color:"#EDEBFA", tagColor:"#5B4FE0" },
+      { tag:"Sleep", title:"Sleep hygiene for busy students", desc:"How to maintain healthy sleep patterns even during high-stress academic periods.", time:"6 min read", color:"#E7F1EC", tagColor:"#3E7A5C" },
+      { tag:"Study stress", title:"Pomodoro technique for mental breaks", desc:"Using structured study breaks to prevent burnout and support wellbeing.", time:"3 min read", color:"#FBEAE9", tagColor:"#D9534F" },
+    ];
+    const filters = ["All","Anxiety","Study stress","Sleep"];
+    const filtered = all.filter(r => (state.resourceFilter==="All" || r.tag===state.resourceFilter) &&
+      (state.resourceQuery==="" || r.title.toLowerCase().includes(state.resourceQuery.toLowerCase())));
+    return `
+      ${topBar("Resources", false)}
+      <div class="field" style="margin-bottom:12px;">${ICONS.search()}<input id="res-search" placeholder="Search articles, exercises…" value="${escapeHtml(state.resourceQuery)}" /></div>
+      <div class="chip-row">
+        ${filters.map(f=>`<button class="chip ${state.resourceFilter===f?"active":""}" data-filter="${f}">${f}</button>`).join("")}
+      </div>
+      <div id="res-list">
+        ${filtered.map(r=>`
+          <div class="res-card">
+            <span class="res-tag" style="background:${r.color};color:${r.tagColor};">${r.tag}</span>
+            <p class="res-title">${r.title}</p>
+            <p class="res-desc">${r.desc}</p>
+            <div class="res-foot">
+              <span style="font-size:10px;color:#A7A2B8;">${r.time}</span>
+              <button class="save-btn ${state.resourceSaved[r.title]?"saved":""}" data-save="${r.title}">${ICONS.bookmark(13, state.resourceSaved[r.title]?"#5B4FE0":"#A7A2B8", state.resourceSaved[r.title]?"#5B4FE0":"none")} ${state.resourceSaved[r.title]?"Saved":"Save"}</button>
+            </div>
+          </div>`).join("")}
+        ${filtered.length===0 ? `<p style="font-size:11px;color:#A7A2B8;text-align:center;margin-top:32px;">No resources match your search.</p>` : ""}
+      </div>`;
+  },
+
+  chat(){
+    return `
+      <div class="chat-header">
+        <div class="chat-avatar">${ICONS.heart(16)}</div>
+        <div style="flex:1;"><p style="font-size:12px;font-weight:600;color:var(--ink);">Wellness Assistant</p><p style="font-size:10px;color:var(--sage);">● Online</p></div>
+        ${ICONS.info(16,"#A7A2B8")}
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        ${state.chatMessages.map(m=>`
+          <div class="msg-row ${m.from}">
+            ${m.from==="bot" ? `<div class="bot-avatar">W</div>` : ""}
+            <div class="msg-bubble ${m.from}">${escapeHtml(m.text)}</div>
+          </div>`).join("")}
+        ${state.chatShowQuick ? `
+          <div class="quick-replies">
+            <button class="quick-reply" data-quick="breathing">Try breathing</button>
+            <button class="quick-reply" data-quick="talk">Talk it through</button>
+          </div>` : ""}
+      </div>
+      <div class="chat-input-row">
+        <input id="chat-input" placeholder="Type a message…" />
+        <button class="send-btn" id="chat-send">${ICONS.send()}</button>
+      </div>`;
+  },
+
+  sessions(){
+    const slots = [["Mon","10:00 AM","Virtual"],["Tue","2:30 PM","Virtual"],["Wed","11:00 AM","On-campus, Wellness Center"],["Thu","4:00 PM","Virtual"]];
+    return `
+      ${topBar("Sessions", true)}
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Free & confidential counseling, on-campus or virtual.</p>
+      ${slots.map(([d,t,loc])=>{
+        const id = `${d}-${t}`;
+        const booked = state.bookedSlot === id;
+        return `<button class="slot-row ${booked?"booked":""}" data-slot="${id}">
+          <div><p style="font-size:12px;font-weight:600;color:var(--ink);">${d} · ${t}</p><p style="font-size:10px;color:var(--muted);margin-top:2px;">${loc}</p></div>
+          ${booked ? ICONS.check() : ICONS.chevronRight()}
+        </button>`;
+      }).join("")}
+      ${state.bookedSlot ? `<div class="info-note">${ICONS.info()}<p style="font-size:11px;color:var(--ink);">Session booked. A confirmation has been sent to your email.</p></div>` : ""}`;
+  },
+
+  crisis(){
+    const contacts = [
+      { name:"Campus Crisis Line", sub:"Available 24/7", number:"+1-555-0182" },
+      { name:"Campus Counseling Center", sub:"Mon–Fri, 9am–5pm", number:"+1-555-0143" },
+      { name:"Emergency Services", sub:"For immediate danger", number:"911" },
+    ];
+    return `
+      ${topBar("Crisis help", true)}
+      <div class="warn-box"><p class="t">You're not alone</p><p class="s">If you're in immediate danger, contact emergency services right away.</p></div>
+      ${contacts.map((c,i)=>`
+        <button class="contact-row" data-call="${i}">
+          <div><p style="font-size:12px;font-weight:500;color:var(--ink);">${c.name}</p><p style="font-size:10px;color:var(--muted);">${c.sub} · ${c.number}</p></div>
+          <div class="contact-icon">${ICONS.phone(14)}</div>
+        </button>`).join("")}
+      <button class="book-banner" data-action="go-sessions">
+        <div><p style="font-size:12px;font-weight:500;color:var(--primary);">Book a counselor session</p><p style="font-size:10px;color:var(--muted);">Talk to someone this week, not just in a crisis</p></div>
+        ${ICONS.calendar()}
+      </button>
+      <div id="call-modal-root"></div>`;
+  },
+
+  profile(){
+    if (state.profilePanel) return PROFILE_PANELS[state.profilePanel]();
+    const u = state.user;
+    const items = [
+      { label:"Notifications", icon:"bell", key:"reminders" },
+      { label:"Privacy & data", icon:"lock", key:"privacy" },
+      { label:"Edit profile", icon:"pencil", key:"account" },
+      { label:"Emergency contacts", icon:"phone", key:"emergency" },
+      { label:"Share Feedback", icon:"smile", key:"feedback-nav" },
+      { label:"About & support", icon:"shield", key:"about" },
+    ];
+    return `
+      <div style="padding-top:12px;">
+        <div class="profile-head">
+          <div class="avatar-lg">${(u?.name||"F").charAt(0).toUpperCase()}</div>
+          <div><p class="head" style="font-size:14px;font-weight:600;color:var(--ink);">${u?.name||"Friend"}</p><p style="font-size:11px;color:var(--muted);">${u?.email ? "MindWell member" : "Guest session"}</p></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="n">${streak()}</div><div class="l">Day streak</div></div>
+          <div class="stat-box"><div class="n">${state.moodLog.length}</div><div class="l">Check-ins</div></div>
+          <div class="stat-box"><div class="n">${Object.values(state.resourceSaved).filter(Boolean).length}</div><div class="l">Resources</div></div>
+        </div>
+        <p class="section-label" style="margin-top:0;">Settings</p>
+        <div>
+          ${items.map(s=>`<button class="settings-row" data-panel="${s.key}"><div class="settings-left">${ICONS[s.icon](16,"#5B4FE0")}<span>${s.label}</span></div>${ICONS.chevronRight()}</button>`).join("")}
+          <button class="logout-row" id="profile-logout">${ICONS.logout()}<span>Log out</span></button>
+        </div>
+      </div>`;
+  },
+
+  feedback(){
+    const d = state.feedbackDraft;
+    if (state.feedbackSubmitted) {
+      return `
+        ${topBar("Feedback", true)}
+        <div class="fb-success">
+          <div class="tick">${ICONS.check(28,"#fff")}</div>
+          <h2 class="head" style="font-size:16px;color:var(--ink);">Thank you!</h2>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">Your feedback helps us improve MindWell for all students.</p>
+          <button class="btn-primary" data-action="go-home" style="margin-top:24px;">Back to Home</button>
+          <button class="btn-outline" data-action="view-responses" style="margin-top:10px;width:100%;border-radius:12px;">View all responses</button>
+        </div>`;
+    }
+    const stars = (q, val) => [1,2,3,4,5].map(n =>
+      `<button class="fb-star ${val>=n?"active":""}" data-star="${q}-${n}">★</button>`).join("");
+    const radio = (q, opts, val) => opts.map(o =>
+      `<button class="fb-radio ${val===o?"active":""}" data-radio="${q}-${o}">${o}</button>`).join("");
+    return `
+      ${topBar("Share Feedback", true)}
+      <p style="font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.4;">Help us improve MindWell — takes under 2 minutes.</p>
+      <div class="fb-q">
+        <span class="fb-q-label">1. How would you rate your overall experience?</span>
+        <div class="fb-star-row">${stars("q1", d.q1)}</div>
+      </div>
+      <div class="fb-q">
+        <span class="fb-q-label">2. Was the system easy to navigate and use?</span>
+        <div class="fb-radio-row">${radio("q2", ["Yes","No"], d.q2)}</div>
+      </div>
+      <div class="fb-q">
+        <span class="fb-q-label">3. Which feature did you find most useful?</span>
+        <div class="fb-radio-row">${radio("q3", ["Mood Tracker","Stress Check","Relaxation Tips","Motivation Quotes"], d.q3)}</div>
+      </div>
+      <div class="fb-q">
+        <span class="fb-q-label">4. Did the system help you manage or understand your stress better?</span>
+        <div class="fb-radio-row">${radio("q4", ["Yes","No","Somehow"], d.q4)}</div>
+      </div>
+      <div class="fb-q">
+        <span class="fb-q-label">5. What improvements would you suggest?</span>
+        <textarea id="fb-q5" placeholder="Type your suggestion here…" style="min-height:70px;">${d.q5}</textarea>
+      </div>
+      <div class="fb-q">
+        <span class="fb-q-label">6. How likely are you to recommend MindWell to other students?</span>
+        <div class="fb-star-row">${stars("q6", d.q6)}</div>
+      </div>
+      <button class="btn-primary" id="fb-submit">Submit Feedback</button>
+      <div style="height:12px;"></div>`;
+  },
+
+  "feedback-responses"(){
+    const avg = (arr) => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1) : "—";
+    const r = state.feedbackResponses;
+    const avgQ1 = avg(r.map(x=>x.q1));
+    const avgQ6 = avg(r.map(x=>x.q6));
+    const yesQ2 = r.length ? Math.round(r.filter(x=>x.q2==="Yes").length/r.length*100) : 0;
+    return `
+      ${topBar("Feedback Responses", true)}
+      <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#5B4FE0,#7B6FE8);">
+        <p style="color:rgba(255,255,255,.85);font-size:11px;font-weight:500;margin-bottom:10px;">${r.length} response${r.length!==1?"s":""} collected</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div style="text-align:center;"><p style="color:#fff;font-size:18px;font-weight:700;">${avgQ1}</p><p style="color:rgba(255,255,255,.7);font-size:9px;">Avg. rating</p></div>
+          <div style="text-align:center;"><p style="color:#fff;font-size:18px;font-weight:700;">${yesQ2}%</p><p style="color:rgba(255,255,255,.7);font-size:9px;">Easy to use</p></div>
+          <div style="text-align:center;"><p style="color:#fff;font-size:18px;font-weight:700;">${avgQ6}</p><p style="color:rgba(255,255,255,.7);font-size:9px;">Recommend</p></div>
+        </div>
+      </div>
+      ${r.map((resp) => `
+        <div class="fv-card">
+          <p class="fv-meta">${escapeHtml(resp.name)} · ${resp.time}</p>
+          <div class="fv-row"><span class="fv-key">Overall rating</span><span class="fv-val">${"★".repeat(resp.q1)}${"☆".repeat(5-resp.q1)}</span></div>
+          <div class="fv-row"><span class="fv-key">Easy to navigate</span><span class="fv-val">${resp.q2}</span></div>
+          <div class="fv-row"><span class="fv-key">Most useful feature</span><span class="fv-val">${resp.q3}</span></div>
+          <div class="fv-row"><span class="fv-key">Helped with stress</span><span class="fv-val">${resp.q4}</span></div>
+          ${resp.q5 ? `<div class="fv-row"><span class="fv-key">Suggestion</span><span class="fv-val" style="font-style:italic;">"${escapeHtml(resp.q5)}"</span></div>` : ""}
+          <div class="fv-row"><span class="fv-key">Recommend score</span><span class="fv-val">${"★".repeat(resp.q6)}${"☆".repeat(5-resp.q6)}</span></div>
+        </div>`).join("")}
+      <div style="height:12px;"></div>`;
+  },
+};
+
+const PROFILE_PANELS = {
+  reminders(){
+    return `
+      ${topBar("Notifications", false, `<button class="back" data-action="profile-back" style="margin-left:8px;">${ICONS.chevronLeft()}</button>`)}
+      <div class="toggle-row"><div><p class="t">Daily check-in reminder</p><p class="s">A gentle nudge once a day</p></div>${toggleHtml("daily", state.reminders.daily)}</div>
+      <div class="toggle-row"><div><p class="t">Streak alerts</p><p class="s">Celebrate your check-in streaks</p></div>${toggleHtml("streak", state.reminders.streak)}</div>`;
+  },
+  privacy(){
+    return `
+      ${topBar("Privacy & data", false, `<button class="back" data-action="profile-back" style="margin-left:8px;">${ICONS.chevronLeft()}</button>`)}
+      <div class="toggle-row"><div><p class="t">Post anonymously in chat</p></div>${toggleHtml("anonymous", state.privacy.anonymous)}</div>
+      <div class="toggle-row"><div><p class="t">Share mood trends with counselor</p><p class="s">Only visible if you book a session</p></div>${toggleHtml("shareMood", state.privacy.shareMood)}</div>`;
+  },
+  account(){
+    const u = state.user || {};
+    return `
+      ${topBar("Edit profile", false, `<button class="back" data-action="profile-back" style="margin-left:8px;">${ICONS.chevronLeft()}</button>`)}
+      <div class="avatar-edit">${(u.name||"F").charAt(0).toUpperCase()}</div>
+      <label class="field-label">Name</label>
+      <div class="field">${ICONS.pencil()}<input id="edit-name" value="${escapeHtml(u.name||"")}" /></div>
+      <label class="field-label">Email</label>
+      <div class="field">${ICONS.mail()}<input id="edit-email" value="${escapeHtml(u.email||"")}" /></div>
+      <button class="btn-primary" id="profile-save">Save changes</button>
+      <p class="saved-msg" id="profile-saved-msg" style="display:none;">Profile updated.</p>`;
+  },
+  emergency(){
+    const contacts = [
+      { name:"Campus Crisis Line", number:"+1-555-0182" },
+      { name:"Campus Counseling Center", number:"+1-555-0143" },
+      { name:"Emergency Services", number:"911" },
+    ];
+    return `
+      ${topBar("Emergency contacts", false, `<button class="back" data-action="profile-back" style="margin-left:8px;">${ICONS.chevronLeft()}</button>`)}
+      ${contacts.map((c,i)=>`<button class="contact-row" data-call="${i}"><div><p style="font-size:12px;color:var(--ink);">${c.name}</p><p style="font-size:10px;color:var(--muted);">${c.number}</p></div>${ICONS.phone()}</button>`).join("")}
+      <div id="call-modal-root"></div>`;
+  },
+  about(){
+    return `
+      ${topBar("About & support", false, `<button class="back" data-action="profile-back" style="margin-left:8px;">${ICONS.chevronLeft()}</button>`)}
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;">MindWell helps students build small, consistent habits for mental wellbeing — mood check-ins, journaling, guided breathing, and a safe space to ask for help. For technical support, contact your campus wellness office.</p>`;
+  },
+};
+
+function toggleHtml(key, value){
+  return `<button class="toggle" data-toggle="${key}" style="background:${value?"#5B4FE0":"#D8D4E8"};">
+    <div class="toggle-knob" style="transform:translateX(${value?16:0}px);"></div></button>`;
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div"); d.innerText = str; return d.innerHTML;
+}
+
+/* ============================================================
+   EVENT BINDING per screen
+   ============================================================ */
+function bindScreenEvents(){
+  document.querySelectorAll('[data-action="back"]').forEach(b=>b.addEventListener("click",()=>{
+    const profileScreens = ["feedback","feedback-responses"];
+    if (profileScreens.includes(state.screen)) go("profile");
+    else go("home");
+  }));
+  document.querySelectorAll('[data-action="go-login"]').forEach(b=>b.addEventListener("click",()=>go("login")));
+  document.querySelectorAll('[data-action="go-signup"]').forEach(b=>b.addEventListener("click",()=>go("signup")));
+  document.querySelectorAll('[data-action="go-forgot"]').forEach(b=>b.addEventListener("click",()=>go("forgot")));
+  document.querySelectorAll('[data-action="go-mood"]').forEach(b=>b.addEventListener("click",()=>go("mood")));
+  document.querySelectorAll('[data-action="go-checkin"]').forEach(b=>b.addEventListener("click",()=>go("checkin")));
+  document.querySelectorAll('[data-action="go-sessions"]').forEach(b=>b.addEventListener("click",()=>go("sessions")));
+  document.querySelectorAll('[data-action="go-home"]').forEach(b=>b.addEventListener("click",()=>go("home")));
+  document.querySelectorAll('[data-action="view-responses"]').forEach(b=>b.addEventListener("click",()=>go("feedback-responses")));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+  if (state.screen === "login") bindLogin();
+  if (state.screen === "signup") bindSignup();
+  if (state.screen === "forgot") bindForgot();
+  if (state.screen === "home") bindHome();
+  if (state.screen === "checkin") bindCheckin();
+  if (state.screen === "breathe") bindBreathe();
+  if (state.screen === "meditate") bindMeditateList();
+  if (state.screen === "meditate-player") bindMeditatePlayer();
+  if (state.screen === "journal") bindJournal();
+  if (state.screen === "journal-write") bindJournalWrite();
+  if (state.screen === "resources") bindResources();
+  if (state.screen === "chat") bindChat();
+  if (state.screen === "sessions") bindSessions();
+  if (state.screen === "crisis") bindCrisis();
+  if (state.screen === "profile") bindProfile();
+  if (state.screen === "feedback") bindFeedback();
+  if (state.screen === "feedback-responses") bindFeedbackResponses();
+}
+
+function startScreenBehavior(){
+  if (state.screen === "breathe") startBreatheTimer();
+  if (state.screen === "meditate-player") startMeditateTimer();
+}
+
+/* ---- auth ---- */
+function bindLogin(){
+  document.getElementById("login-pw-toggle").addEventListener("click", function(){
+    const inp = document.getElementById("login-password");
+    const isPw = inp.type === "password";
+    inp.type = isPw ? "text" : "password";
+    this.innerHTML = isPw ? ICONS.eyeOff() : ICONS.eye();
+  });
+  document.getElementById("login-submit").addEventListener("click", () => {
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+    const errBox = document.getElementById("login-error");
+    if (!email.trim() || !password.trim()) {
+      errBox.textContent = "Enter your email and password to continue.";
+      errBox.style.display = "block";
+      return;
+    }
+    const name = email.split("@")[0];
+    state.user = { name: name.charAt(0).toUpperCase()+name.slice(1), email, role:"Member" };
+    go("home");
+  });
+}
+function bindSignup(){
+  document.getElementById("signup-pw-toggle").addEventListener("click", function(){
+    const inp = document.getElementById("signup-password");
+    const isPw = inp.type === "password";
+    inp.type = isPw ? "text" : "password";
+    this.innerHTML = isPw ? ICONS.eyeOff() : ICONS.eye();
+  });
+  document.getElementById("signup-submit").addEventListener("click", () => {
+    const name = document.getElementById("signup-name").value;
+    const email = document.getElementById("signup-email").value;
+    const password = document.getElementById("signup-password").value;
+    const agree = document.getElementById("signup-agree").checked;
+    const errBox = document.getElementById("signup-error");
+    if (!name.trim() || !email.trim() || password.length < 8) {
+      errBox.textContent = "Fill in every field — password needs at least 8 characters.";
+      errBox.style.display = "block";
+      return;
+    }
+    if (!agree) {
+      errBox.textContent = "Please agree to the Terms of use and Privacy policy.";
+      errBox.style.display = "block";
+      return;
+    }
+    state.user = { name: name.trim(), email, role:"Member" };
+    go("home");
+  });
+}
+function bindForgot(){
+  document.getElementById("forgot-submit").addEventListener("click", () => {
+    const email = document.getElementById("forgot-email").value;
+    if (email.trim()) document.getElementById("forgot-sent").style.display = "flex";
+  });
+}
+
+/* ---- home ---- */
+function bindHome(){
+  document.querySelectorAll("[data-mood]").forEach(b=>{
+    b.addEventListener("click", () => { state.presetMood = b.dataset.mood; go("checkin"); });
+  });
+}
+
+/* ---- checkin ---- */
+function bindCheckin(){
+  document.querySelectorAll("[data-pick]").forEach(b=>{
+    b.addEventListener("click", () => { state.presetMood = b.dataset.pick; render(); });
+  });
+  document.getElementById("checkin-save").addEventListener("click", () => {
+    if (!state.presetMood) return;
+    const note = document.getElementById("checkin-note").value;
+    state.moodLog.push({ mood: state.presetMood, note, when:"Just now" });
+    go("mood");
+  });
+}
+
+/* ---- breathing ---- */
+function bindBreathe(){
+  document.getElementById("breath-toggle").addEventListener("click", () => {
+    breatheState.running = !breatheState.running;
+    document.getElementById("breath-toggle").textContent = breatheState.running ? "Pause" : "Resume";
+    if (breatheState.running) startBreatheTimer(); else clearInterval(breatheTimer);
+  });
+  document.getElementById("breath-reset").addEventListener("click", () => {
+    breatheState.idx = 0; breatheState.secondsLeft = breatheState.phases[0].seconds; breatheState.cycles = 0; breatheState.running = true;
+    document.getElementById("breath-toggle").textContent = "Pause";
+    renderBreatheUI();
+    clearInterval(breatheTimer);
+    startBreatheTimer();
+  });
+}
+function renderBreatheUI(){
+  const phase = breatheState.phases[breatheState.idx];
+  const circleSize = 120 + phase.scale * 80;
+  const circle = document.getElementById("breath-circle");
+  if (!circle) return;
+  circle.style.width = circleSize + "px";
+  circle.style.height = circleSize + "px";
+  document.getElementById("breath-label").textContent = phase.label;
+  document.getElementById("breath-num").textContent = breatheState.secondsLeft;
+  document.getElementById("breath-cycles").textContent = breatheState.cycles;
+  document.getElementById("breath-dots").innerHTML = breatheState.phases.map((p,i)=>`<div class="dot ${i===breatheState.idx?"active":""}"></div>`).join("");
+}
+function startBreatheTimer(){
+  breatheState.idx = 0; breatheState.secondsLeft = breatheState.phases[0].seconds; breatheState.cycles = 0; breatheState.running = true;
+  renderBreatheUI();
+  clearInterval(breatheTimer);
+  breatheTimer = setInterval(() => {
+    if (!breatheState.running) return;
+    breatheState.secondsLeft -= 1;
+    if (breatheState.secondsLeft <= 0) {
+      breatheState.idx = (breatheState.idx + 1) % breatheState.phases.length;
+      if (breatheState.idx === 0) breatheState.cycles += 1;
+      breatheState.secondsLeft = breatheState.phases[breatheState.idx].seconds;
+    }
+    renderBreatheUI();
+  }, 1000);
+}
+
+/* ---- meditation ---- */
+function bindMeditateList(){
+  const sessions = [
+    { title:"Calm before sleep", minutes:10 },
+    { title:"Reset between classes", minutes:5 },
+    { title:"Letting go of exam stress", minutes:12 },
+  ];
+  document.querySelectorAll("[data-session]").forEach(b=>{
+    b.addEventListener("click", () => {
+      state.meditateSession = sessions[parseInt(b.dataset.session,10)];
+      go("meditate-player");
+    });
+  });
+}
+function bindMeditatePlayer(){
+  renderMeditateControls();
+}
+function renderMeditateControls(){
+  const ctrl = document.getElementById("med-controls");
+  if (!ctrl) return;
+  const done = meditateState.elapsed >= meditateState.totalSeconds;
+  if (done) {
+    ctrl.innerHTML = `<button class="btn-primary" id="med-done" style="width:auto;border-radius:999px;padding:10px 22px;">Done</button>`;
+    document.getElementById("med-done").addEventListener("click", () => go("meditate"));
+    const soundEl = document.getElementById("med-sound-status");
+    if (soundEl) soundEl.textContent = "";
+  } else {
+    ctrl.innerHTML = `<button class="play-btn" id="med-toggle">${meditateState.playing ? pauseGlyph() : playGlyph()}</button>`;
+    document.getElementById("med-toggle").addEventListener("click", () => {
+      meditateState.playing = !meditateState.playing;
+      if (meditateState.playing) startAmbient(); else stopAmbient();
+      updateMedSoundStatus();
+      renderMeditateControls();
+    });
+  }
+}
+function pauseGlyph(){ return `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`; }
+function playGlyph(){ return `<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="6,4 20,12 6,20"/></svg>`; }
+function updateMedSoundStatus(){
+  const el = document.getElementById("med-sound-status");
+  if (!el) return;
+  el.textContent = meditateState.playing ? "🔊 Ambient sound playing" : "Sound paused";
+}
+function startMeditateTimer(){
+  meditateState.elapsed = 0; meditateState.playing = true;
+  startAmbient();
+  updateMeditateUI();
+  clearInterval(meditateTimer);
+  meditateTimer = setInterval(() => {
+    if (!meditateState.playing) return;
+    meditateState.elapsed = Math.min(meditateState.elapsed + 1, meditateState.totalSeconds);
+    updateMeditateUI();
+    if (meditateState.elapsed >= meditateState.totalSeconds) {
+      clearInterval(meditateTimer);
+      stopAmbient();
+      renderMeditateControls();
+    }
+  }, 1000);
+}
+function updateMeditateUI(){
+  const remaining = meditateState.totalSeconds - meditateState.elapsed;
+  const mm = String(Math.floor(remaining/60)).padStart(2,"0");
+  const ss = String(remaining%60).padStart(2,"0");
+  const timeEl = document.getElementById("med-time");
+  if (timeEl) timeEl.textContent = `${mm}:${ss}`;
+  const statusEl = document.getElementById("med-status");
+  if (statusEl) statusEl.textContent = meditateState.elapsed >= meditateState.totalSeconds ? "Session complete" : "remaining";
+  const progressEl = document.getElementById("med-progress");
+  if (progressEl) progressEl.style.width = ((meditateState.elapsed/meditateState.totalSeconds)*100) + "%";
+}
+
+/* ---- journal ---- */
+function bindJournal(){
+  document.getElementById("journal-new").addEventListener("click", () => { state.screen = "journal-write"; render(); });
+}
+function bindJournalWrite(){
+  document.getElementById("journal-save").addEventListener("click", () => {
+    const text = document.getElementById("journal-text").value;
+    if (text.trim()) state.journalEntries.unshift(text);
+    state.screen = "journal";
+    render();
+  });
+}
+
+/* ---- resources ---- */
+function bindResources(){
+  document.getElementById("res-search").addEventListener("input", (e) => {
+    state.resourceQuery = e.target.value;
+    renderResourcesPartial();
+  });
+  document.querySelectorAll("[data-filter]").forEach(b=>{
+    b.addEventListener("click", () => { state.resourceFilter = b.dataset.filter; render(); });
+  });
+  document.querySelectorAll("[data-save]").forEach(b=>{
+    b.addEventListener("click", () => {
+      const key = b.dataset.save;
+      state.resourceSaved[key] = !state.resourceSaved[key];
+      render();
+    });
+  });
+}
+function renderResourcesPartial(){
+  const focusEl = document.activeElement;
+  const wasSearch = focusEl && focusEl.id === "res-search";
+  const cursorPos = wasSearch ? focusEl.selectionStart : null;
+  render();
+  if (wasSearch) {
+    const el = document.getElementById("res-search");
+    el.focus();
+    el.setSelectionRange(cursorPos, cursorPos);
+  }
+}
+
+/* ---- chat ---- */
+function bindChat(){
+  const input = document.getElementById("chat-input");
+  document.getElementById("chat-send").addEventListener("click", () => sendChat(input.value));
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(input.value); });
+  document.querySelectorAll("[data-quick]").forEach(b=>{
+    b.addEventListener("click", () => {
+      sendChat(b.dataset.quick === "breathing" ? "Let's try breathing" : "I'd like to talk it through");
+      state.chatShowQuick = false;
+    });
+  });
+  const msgs = document.getElementById("chat-messages");
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function sendChat(text){
+  if (!text.trim()) return;
+  state.chatMessages.push({ from:"user", text });
+  render();
+  setTimeout(() => {
+    state.chatMessages.push({ from:"bot", text:"That sounds really tough. Exam stress is very common. Would you like to try a quick breathing exercise, or would you prefer to talk it through?" });
+    state.chatShowQuick = true;
+    render();
+  }, 500);
+}
+
+/* ---- sessions ---- */
+function bindSessions(){
+  document.querySelectorAll("[data-slot]").forEach(b=>{
+    b.addEventListener("click", () => { state.bookedSlot = b.dataset.slot; render(); });
+  });
+}
+
+/* ---- crisis / calling ---- */
+function bindCrisis(){
+  const contacts = [
+    { name:"Campus Crisis Line", number:"+1-555-0182" },
+    { name:"Campus Counseling Center", number:"+1-555-0143" },
+    { name:"Emergency Services", number:"911" },
+  ];
+  document.querySelectorAll("[data-call]").forEach(b=>{
+    b.addEventListener("click", () => openCallModal(contacts[parseInt(b.dataset.call,10)]));
+  });
+}
+function openCallModal(contact){
+  const root = document.getElementById("call-modal-root");
+  if (!root) return;
+  let seconds = 0;
+  root.innerHTML = `
+    <div class="call-modal">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:32px;">
+        <div class="call-avatar">${ICONS.phone(28,"#fff")}</div>
+        <p class="name head">${contact.name}</p>
+        <p class="status-text" id="call-status">Calling…</p>
+      </div>
+      <div class="pulse-dots" id="call-pulse"><div class="pulse-dot"></div><div class="pulse-dot"></div><div class="pulse-dot"></div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;">
+        <a class="tel-link" href="tel:${contact.number}">Open in phone dialer (${contact.number})</a>
+        <button class="end-call-btn" id="call-end">${ICONS.phone(22,"#fff")}</button>
+        <p style="color:#fff;font-size:10px;">End call</p>
+      </div>
+    </div>`;
+  document.getElementById("call-end").addEventListener("click", closeCallModal);
+
+  callConnectTimer = setTimeout(() => {
+    const pulseEl = document.getElementById("call-pulse");
+    if (pulseEl) pulseEl.style.display = "none";
+    callDurationTimer = setInterval(() => {
+      seconds += 1;
+      const mm = String(Math.floor(seconds/60)).padStart(2,"0");
+      const ss = String(seconds%60).padStart(2,"0");
+      const el = document.getElementById("call-status");
+      if (el) el.textContent = `Connected · ${mm}:${ss}`;
+    }, 1000);
+  }, 1800);
+}
+function closeCallModal(){
+  clearTimeout(callConnectTimer); callConnectTimer = null;
+  clearInterval(callDurationTimer); callDurationTimer = null;
+  const root = document.getElementById("call-modal-root");
+  if (root) root.innerHTML = "";
+}
+
+/* ---- profile ---- */
+function bindProfile(){
+  if (state.profilePanel) { bindProfilePanel(); return; }
+  document.querySelectorAll("[data-panel]").forEach(b=>{
+    b.addEventListener("click", () => {
+      if (b.dataset.panel === "feedback-nav") { state.feedbackSubmitted = false; go("feedback"); return; }
+      state.profilePanel = b.dataset.panel; render();
+    });
+  });
+  document.getElementById("profile-logout").addEventListener("click", () => {
+    state.user = null;
+    go("login");
+  });
+}
+function bindProfilePanel(){
+  document.querySelectorAll('[data-action="profile-back"]').forEach(b=>{
+    b.addEventListener("click", () => { state.profilePanel = null; render(); });
+  });
+  if (state.profilePanel === "reminders" || state.profilePanel === "privacy") {
+    document.querySelectorAll("[data-toggle]").forEach(b=>{
+      b.addEventListener("click", () => {
+        const key = b.dataset.toggle;
+        if (state.profilePanel === "reminders") state.reminders[key] = !state.reminders[key];
+        else state.privacy[key] = !state.privacy[key];
+        render();
+      });
+    });
+  }
+  if (state.profilePanel === "account") {
+    document.getElementById("profile-save").addEventListener("click", () => {
+      const name = document.getElementById("edit-name").value;
+      const email = document.getElementById("edit-email").value;
+      state.user = { ...(state.user||{}), name: name || "Friend", email };
+      document.getElementById("profile-saved-msg").style.display = "block";
+    });
+  }
+  if (state.profilePanel === "emergency") {
+    const contacts = [
+      { name:"Campus Crisis Line", number:"+1-555-0182" },
+      { name:"Campus Counseling Center", number:"+1-555-0143" },
+      { name:"Emergency Services", number:"911" },
+    ];
+    document.querySelectorAll("[data-call]").forEach(b=>{
+      b.addEventListener("click", () => openCallModal(contacts[parseInt(b.dataset.call,10)]));
+    });
+  }
+}
+
+/* ---- feedback ---- */
+function bindFeedback(){
+  // Stars
+  document.querySelectorAll("[data-star]").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      const [q, n] = btn.dataset.star.split("-");
+      state.feedbackDraft[q] = parseInt(n,10);
+      render();
+    });
+  });
+  // Radio buttons
+  document.querySelectorAll("[data-radio]").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      const idx = btn.dataset.radio.indexOf("-");
+      const q = btn.dataset.radio.slice(0, idx);
+      const val = btn.dataset.radio.slice(idx+1);
+      state.feedbackDraft[q] = val;
+      render();
+    });
+  });
+  // Text area live-save
+  const q5el = document.getElementById("fb-q5");
+  if (q5el) q5el.addEventListener("input", e => { state.feedbackDraft.q5 = e.target.value; });
+  // Submit
+  const submitBtn = document.getElementById("fb-submit");
+  if (submitBtn) submitBtn.addEventListener("click", () => {
+    const d = state.feedbackDraft;
+    if (!d.q1 || !d.q2 || !d.q3 || !d.q4 || !d.q6) {
+      alert("Please answer all questions (Q1–Q4 and Q6) before submitting."); return;
+    }
+    const u = state.user;
+    state.feedbackResponses.unshift({
+      name: u ? u.name : "Anonymous",
+      time: "Just now",
+      q1: d.q1, q2: d.q2, q3: d.q3, q4: d.q4,
+      q5: d.q5 || "", q6: d.q6,
+    });
+    state.feedbackDraft = { q1:0, q2:"", q3:"", q4:"", q5:"", q6:0 };
+    state.feedbackSubmitted = true;
+    render();
+  });
+}
+function bindFeedbackResponses(){
+  // back handled globally; nothing extra needed
+}
+
+/* ---------- boot ---------- */
+render();
+</script>
+</body>
+</html>
